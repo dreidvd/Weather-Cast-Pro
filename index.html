@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&family=Roboto:wght@300;400;500;700;900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+        integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='sunGradient' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:%23FFD700;stop-opacity:1' /%3E%3Cstop offset='100%25' style='stop-color:%23FFA500;stop-opacity:1' /%3E%3C/linearGradient%3E%3ClinearGradient id='cloudGradient' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:%23E8F4F8;stop-opacity:1' /%3E%3Cstop offset='100%25' style='stop-color:%23B8D4E8;stop-opacity:1' /%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='30' r='18' fill='url(%23sunGradient)'/%3E%3Cellipse cx='50' cy='65' rx='35' ry='20' fill='url(%23cloudGradient)'/%3E%3Cellipse cx='65' cy='60' rx='18' ry='15' fill='url(%23cloudGradient)'/%3E%3C/svg%3E">
+    <title>WeatherCast Pro - Real Time Weather</title>
+    <meta name="description"
+        content="Beautiful, modern weather app with 5-day forecast, favorites, and real-time updates">
+</head>
+
+<body>
+
+    <!-- Top Navigation Bar -->
+    <nav class="top-nav">
+        <div class="nav-content">
+            <div class="nav-brand">
+                <i class="fa-solid fa-cloud-sun"></i>
+                <span>WeatherCast Pro</span>
+            </div>
+            <div class="nav-actions">
+                <button class="theme-toggle" id="themeToggle" title="Toggle theme">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Side Info Panel -->
+    <div class="side-info-panel">
+        <div class="panel-header">
+            <h4><i class="fa-solid fa-info-circle"></i> Weather Insights</h4>
+        </div>
+        <div class="panel-content">
+            <div class="insight-item">
+                <div class="insight-icon">🌡️</div>
+                <div class="insight-text">
+                    <strong>Temperature Trends</strong>
+                    <p>Current global average temperature is rising. Monitor local conditions for accurate forecasts.
+                    </p>
+                </div>
+            </div>
+            <div class="insight-item">
+                <div class="insight-icon">🌍</div>
+                <div class="insight-text">
+                    <strong>Climate Patterns</strong>
+                    <p>Understanding weather patterns helps predict upcoming conditions and plan activities.</p>
+                </div>
+            </div>
+            <div class="insight-item">
+                <div class="insight-icon">⚡</div>
+                <div class="insight-text">
+                    <strong>Severe Weather</strong>
+                    <p>Stay alert for weather warnings and alerts in your area for safety.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container" id="mainContainer">
+        <!-- Welcome Animation Overlay -->
+        <div class="welcome-overlay" id="welcomeOverlay">
+            <div class="welcome-content">
+                <div class="floating-elements">
+                    <!-- Animated Sun -->
+                    <div class="float-icon float-sun">
+                        <div class="float-sun-circle"></div>
+                        <div class="float-sun-ray"></div>
+                        <div class="float-sun-ray"></div>
+                        <div class="float-sun-ray"></div>
+                        <div class="float-sun-ray"></div>
+                    </div>
+                    <!-- Animated Cloud -->
+                    <div class="float-icon float-cloud">
+                        <div class="float-cloud-shape"></div>
+                    </div>
+                    <!-- Animated Rain -->
+                    <div class="float-icon float-rain">
+                        <div class="float-rain-drop"></div>
+                        <div class="float-rain-drop"></div>
+                        <div class="float-rain-drop"></div>
+                    </div>
+                    <!-- Animated Snow -->
+                    <div class="float-icon float-snow">
+                        <div class="float-snowflake"></div>
+                        <div class="float-snowflake"></div>
+                        <div class="float-snowflake"></div>
+                    </div>
+                </div>
+                <h2 class="welcome-title">Welcome to WeatherCast Pro</h2>
+                <p class="welcome-text">Search for any city or country to get real-time weather information, forecasts,
+                    and detailed insights</p>
+                <div class="welcome-animation">
+                    <i class="fa-solid fa-location-dot"></i>
+                    <span>Start by searching a city above</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="app-header">
+            <h1 class="app-title">WeatherCast Pro</h1>
+            <p class="app-subtitle">Real-time weather information</p>
+            <div class="weather-alerts" id="weatherAlerts"></div>
+        </div>
+
+        <div class="search-wrapper">
+            <div class="search-box">
+                <i class="fa-solid fa-location-dot"></i>
+                <input type="text" placeholder="Search for any country or city" id="cityInput" autocomplete="off">
+                <div class="search-suggestions" id="searchSuggestions"></div>
+            </div>
+            <button class="location-search-btn" title="Get weather for your current location">
+                <i class="fa-solid fa-location-crosshairs"></i>
+            </button>
+        </div>
+
+
+
+        <div class="not-found">
+            <img src="images/404.png" alt="">
+            <p>It looks like that you've entered a invalid location.</p>
+            <div class="search-tips">
+                <h4>Search Tips:</h4>
+                <ul>
+                    <li>Try "City, Country" format (e.g., "Paris, France")</li>
+                    <li>Use English city names</li>
+                    <li>Check spelling</li>
+                    <li>Try nearby major cities</li>
+                </ul>
+                <div class="popular-cities">
+                    <h5>Popular Cities:</h5>
+                    <div class="city-buttons">
+                        <button class="city-btn" data-city="London">London</button>
+                        <button class="city-btn" data-city="New York">New York</button>
+                        <button class="city-btn" data-city="Tokyo">Tokyo</button>
+                        <button class="city-btn" data-city="Paris">Paris</button>
+                        <button class="city-btn" data-city="Sydney">Sydney</button>
+                        <button class="city-btn" data-city="Dubai">Dubai</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="weather-box">
+            <!-- Weather Animations -->
+            <div class="weather-animation-container">
+                <!-- Animated Sun -->
+                <div class="sun-animation" id="sunAnimation" style="display: none;">
+                    <div class="sun-circle"></div>
+                    <div class="sun-ray sun-ray-1"></div>
+                    <div class="sun-ray sun-ray-2"></div>
+                    <div class="sun-ray sun-ray-3"></div>
+                    <div class="sun-ray sun-ray-4"></div>
+                    <div class="sun-ray sun-ray-5"></div>
+                    <div class="sun-ray sun-ray-6"></div>
+                    <div class="sun-ray sun-ray-7"></div>
+                    <div class="sun-ray sun-ray-8"></div>
+                </div>
+
+                <!-- Animated Rain -->
+                <div class="rain-animation" id="rainAnimation" style="display: none;">
+                    <div class="rain-drop"></div>
+                    <div class="rain-drop"></div>
+                    <div class="rain-drop"></div>
+                    <div class="rain-drop"></div>
+                    <div class="rain-drop"></div>
+                    <div class="rain-drop"></div>
+                    <div class="rain-drop"></div>
+                    <div class="rain-drop"></div>
+                    <div class="rain-drop"></div>
+                    <div class="rain-drop"></div>
+                    <div class="rain-drop"></div>
+                    <div class="rain-drop"></div>
+                    <div class="rain-drop"></div>
+                    <div class="rain-drop"></div>
+                    <div class="rain-drop"></div>
+                    <div class="rain-drop"></div>
+                    <div class="rain-drop"></div>
+                    <div class="rain-drop"></div>
+                    <div class="rain-drop"></div>
+                    <div class="rain-drop"></div>
+                </div>
+
+                <!-- Animated Snow -->
+                <div class="snow-animation" id="snowAnimation" style="display: none;">
+                    <div class="snowflake"></div>
+                    <div class="snowflake"></div>
+                    <div class="snowflake"></div>
+                    <div class="snowflake"></div>
+                    <div class="snowflake"></div>
+                    <div class="snowflake"></div>
+                    <div class="snowflake"></div>
+                    <div class="snowflake"></div>
+                    <div class="snowflake"></div>
+                    <div class="snowflake"></div>
+                    <div class="snowflake"></div>
+                    <div class="snowflake"></div>
+                    <div class="snowflake"></div>
+                    <div class="snowflake"></div>
+                    <div class="snowflake"></div>
+                </div>
+
+                <!-- Animated Clouds -->
+                <div class="cloud-animation" id="cloudAnimation" style="display: none;">
+                    <div class="cloud cloud-1"></div>
+                    <div class="cloud cloud-2"></div>
+                    <div class="cloud cloud-3"></div>
+                </div>
+
+                <!-- Animated Wind -->
+                <div class="wind-animation" id="windAnimation" style="display: none;">
+                    <div class="wind-line wind-line-1"></div>
+                    <div class="wind-line wind-line-2"></div>
+                    <div class="wind-line wind-line-3"></div>
+                    <div class="wind-line wind-line-4"></div>
+                    <div class="wind-line wind-line-5"></div>
+                    <div class="wind-line wind-line-6"></div>
+                    <div class="wind-line wind-line-7"></div>
+                    <div class="wind-line wind-line-8"></div>
+                    <div class="wind-line wind-line-9"></div>
+                    <div class="wind-line wind-line-10"></div>
+                    <div class="wind-line wind-line-11"></div>
+                    <div class="wind-line wind-line-12"></div>
+                    <div class="wind-line wind-line-13"></div>
+                    <div class="wind-line wind-line-14"></div>
+                    <div class="wind-line wind-line-15"></div>
+                </div>
+            </div>
+
+            <img src="">
+            <p class="temperature"></p>
+            <p class="description"></p>
+            <div class="location-info" id="locationInfo" style="display: none;">
+                <i class="fa-solid fa-map-marker-alt"></i>
+                <span id="currentLocationName"></span>
+            </div>
+        </div>
+
+        <div class="weather-summary-card">
+            <div class="summary-header">
+                <i class="fa-solid fa-info-circle"></i>
+                <h4>Weather Summary</h4>
+            </div>
+            <div class="summary-content" id="weatherSummary">
+                <p>Search for a city to see detailed weather information and recommendations.</p>
+            </div>
+        </div>
+
+        <div class="weather-details">
+            <div class="humidity">
+                <div class="fa-solid fa-water"></div>
+                <div class="text">
+                    <span></span>
+                    <p>Humidity</p>
+                </div>
+            </div>
+
+            <div class="wind">
+                <div class="fa-solid fa-wind"></div>
+                <div class="text">
+                    <span></span>
+                    <p>Wind Speed</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="additional-weather-details">
+            <div class="pressure">
+                <div class="fa-solid fa-gauge"></div>
+                <div class="text">
+                    <span></span>
+                    <p>Pressure</p>
+                </div>
+            </div>
+
+            <div class="visibility">
+                <div class="fa-solid fa-eye"></div>
+                <div class="text">
+                    <span></span>
+                    <p>Visibility</p>
+                </div>
+            </div>
+
+            <div class="feels-like">
+                <div class="fa-solid fa-thermometer-half"></div>
+                <div class="text">
+                    <span></span>
+                    <p>Feels Like</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="sunrise-sunset-card">
+            <div class="sun-card">
+                <i class="fa-solid fa-sun"></i>
+                <div>
+                    <span class="sun-label">Sunrise</span>
+                    <span class="sun-time" id="sunriseTime">--:--</span>
+                </div>
+            </div>
+            <div class="sun-card">
+                <i class="fa-solid fa-moon"></i>
+                <div>
+                    <span class="sun-label">Sunset</span>
+                    <span class="sun-time" id="sunsetTime">--:--</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="weather-metrics">
+            <div class="metric-card uv-index">
+                <div class="metric-icon">☀️</div>
+                <div class="metric-content">
+                    <span class="metric-value" id="uvIndex">--</span>
+                    <p class="metric-label">UV Index</p>
+                    <div class="metric-status" id="uvStatus">--</div>
+                </div>
+            </div>
+            <div class="metric-card air-quality">
+                <div class="metric-icon">💨</div>
+                <div class="metric-content">
+                    <span class="metric-value" id="airQuality">--</span>
+                    <p class="metric-label">Air Quality</p>
+                    <div class="metric-status" id="aqStatus">--</div>
+                </div>
+            </div>
+            <div class="metric-card wind-direction">
+                <div class="metric-icon">🧭</div>
+                <div class="metric-content">
+                    <div class="compass" id="windCompass">
+                        <div class="compass-arrow" id="compassArrow"></div>
+                        <div class="compass-direction" id="windDirectionText">--</div>
+                    </div>
+                    <p class="metric-label">Wind Direction</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="forecast-section">
+            <div class="forecast-header">
+                <h3>5-Day Forecast</h3>
+            </div>
+            <div class="forecast-container" id="forecastContainer">
+                <!-- Forecast items will be dynamically added here -->
+            </div>
+        </div>
+
+        <div class="weather-chart-section">
+            <div class="chart-header">
+                <div>
+                    <h3>24-Hour Temperature & Humidity Trend</h3>
+                    <p class="chart-description">
+                        <i class="fa-solid fa-info-circle"></i>
+                        This chart shows how temperature and humidity change throughout the day. The red line represents
+                        temperature, and the blue line represents humidity levels.
+                    </p>
+                </div>
+                <button class="chart-help-btn" title="Learn more about the chart" id="chartHelpBtn">
+                    <i class="fa-solid fa-circle-question"></i>
+                </button>
+            </div>
+            <div class="chart-container">
+                <canvas id="weatherChart"></canvas>
+                <div class="chart-legend">
+                    <div class="legend-item">
+                        <span class="legend-color" style="background: #ff6b6b;"></span>
+                        <span class="legend-text">Temperature (<span id="tempUnit">°C</span>)</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color" style="background: #667eea;"></span>
+                        <span class="legend-text">Humidity (%)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="weather-tips-card">
+            <div class="tips-header">
+                <i class="fa-solid fa-lightbulb"></i>
+                <h4>Weather Tips</h4>
+            </div>
+            <div class="tips-content" id="weatherTips">
+                <div class="tip-item">
+                    <span class="tip-icon">🌡️</span>
+                    <div class="tip-text">
+                        <strong>Stay Hydrated</strong>
+                        <p>Drink plenty of water, especially in hot weather conditions.</p>
+                    </div>
+                </div>
+                <div class="tip-item">
+                    <span class="tip-icon">🧴</span>
+                    <div class="tip-text">
+                        <strong>Sun Protection</strong>
+                        <p>Wear sunscreen when UV index is moderate or high.</p>
+                    </div>
+                </div>
+                <div class="tip-item">
+                    <span class="tip-icon">🌂</span>
+                    <div class="tip-text">
+                        <strong>Rain Ready</strong>
+                        <p>Keep an umbrella handy when rain is in the forecast.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="fun-facts-card">
+            <div class="facts-header">
+                <i class="fa-solid fa-star"></i>
+                <h4>Did You Know?</h4>
+            </div>
+            <div class="facts-content" id="weatherFacts">
+                <p class="fact-text">Lightning strikes the Earth about 100 times every second!</p>
+            </div>
+        </div>
+
+        <div class="favorites-section">
+            <h3>Favorite Cities</h3>
+            <div class="favorites-list">
+                <!-- Favorite cities will be dynamically added here -->
+            </div>
+        </div>
+
+        <!-- New Exciting Features -->
+        <div class="weather-recommendations-card">
+            <div class="recommendations-header">
+                <i class="fa-solid fa-check-circle"></i>
+                <h4>Weather Recommendations</h4>
+            </div>
+            <div class="recommendations-content" id="weatherRecommendations">
+                <p class="recommendation-text">Get personalized recommendations based on current weather conditions.</p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h5>About WeatherCast Pro</h5>
+                <p>Your reliable source for accurate weather forecasts and real-time meteorological data. Built with
+                    modern web technologies for the best user experience.</p>
+            </div>
+            <div class="footer-section">
+                <h5>Features</h5>
+                <ul>
+                    <li><a href="#">5-Day Forecast</a></li>
+                    <li><a href="#">Hourly Weather</a></li>
+                    <li><a href="#">Weather Maps</a></li>
+                    <li><a href="#">Weather Alerts</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h5>Resources</h5>
+                <ul>
+                    <li><a href="#">Weather Glossary</a></li>
+                    <li><a href="#">Safety Tips</a></li>
+                    <li><a href="#">API Documentation</a></li>
+                    <li><a href="#">Help Center</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h5>Connect</h5>
+                <div class="social-links">
+                    <a href="#" class="social-link"><i class="fa-brands fa-twitter"></i></a>
+                    <a href="#" class="social-link"><i class="fa-brands fa-facebook"></i></a>
+                    <a href="#" class="social-link"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="#" class="social-link"><i class="fa-brands fa-github"></i></a>
+                </div>
+                <p class="footer-copyright">© 2024 WeatherCast Pro. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://kit.fontawesome.com/7c8801c017.js" crossorigin="anonymous"></script>
+    <script src="index.js"></script>
+</body>
+
+</html>
