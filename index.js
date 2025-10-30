@@ -44,7 +44,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
     
-    // Initialize fun facts rotation
+    // Initialize    rotation
     setTimeout(rotateWeatherFacts, 1000);
     
     // Handle window resize for chart
@@ -346,7 +346,8 @@ function convertWeatherAPIForecast(data) {
                 },
                 weather: [{
                     main: getWeatherMain(day.day.condition.code),
-                    description: day.day.condition.text
+                    description: day.day.condition.text,
+                    icon: getIconCodeForMain(getWeatherMain(day.day.condition.code))
                 }],
                 wind: {
                     speed: day.day.maxwind_kph / 3.6
@@ -413,6 +414,82 @@ function getWeatherMain(code) {
     };
     
     return weatherMap[code] || 'Clouds';
+}
+
+// Map generic weather main types to OpenWeather icon codes
+function getIconCodeForMain(main) {
+    switch (main) {
+        case 'Clear':
+            return '01d';
+        case 'Rain':
+        case 'Drizzle':
+            return '10d';
+        case 'Thunderstorm':
+            return '11d';
+        case 'Snow':
+            return '13d';
+        case 'Mist':
+        case 'Fog':
+        case 'Haze':
+            return '50d';
+        case 'Clouds':
+        default:
+            return '03d';
+    }
+}
+
+// Map weather to Weather Icons (monochrome) classes
+function getWiClassForWeather(main, description = '') {
+    const desc = (description || '').toLowerCase();
+    switch (main) {
+        case 'Clear':
+            return 'wi-day-sunny';
+        case 'Rain':
+        case 'Drizzle':
+            return desc.includes('shower') ? 'wi-showers' : 'wi-rain';
+        case 'Thunderstorm':
+            return 'wi-thunderstorm';
+        case 'Snow':
+            return 'wi-snow';
+        case 'Mist':
+        case 'Fog':
+        case 'Haze':
+            return 'wi-fog';
+        case 'Clouds':
+        default:
+            if (desc.includes('few') || desc.includes('scattered')) return 'wi-day-cloudy';
+            if (desc.includes('broken') || desc.includes('overcast')) return 'wi-cloudy';
+            return 'wi-cloud';
+    }
+}
+
+// Colored SVG icon mapping (Meteocons-like, via basmilius weather-icons)
+function getColoredIconUrl(main, description = '', isDay = true) {
+    const desc = (description || '').toLowerCase();
+    const base = 'https://cdn.jsdelivr.net/gh/basmilius/weather-icons/production/fill/all';
+    const day = isDay;
+    // Map common conditions to icon filenames
+    if (main === 'Clear') return `${base}/${day ? 'clear-day' : 'clear-night'}.svg`;
+    if (main === 'Clouds') {
+        if (desc.includes('few') || desc.includes('scattered')) {
+            return `${base}/${day ? 'partly-cloudy-day' : 'partly-cloudy-night'}.svg`;
+        }
+        if (desc.includes('broken') || desc.includes('overcast')) {
+            return `${base}/overcast.svg`;
+        }
+        return `${base}/${day ? 'partly-cloudy-day' : 'partly-cloudy-night'}.svg`;
+    }
+    if (main === 'Rain' || main === 'Drizzle') {
+        if (desc.includes('thunder')) return `${base}/thunderstorms-rain.svg`;
+        if (desc.includes('shower')) return `${base}/showers.svg`;
+        return `${base}/rain.svg`;
+    }
+    if (main === 'Thunderstorm') return `${base}/thunderstorms.svg`;
+    if (main === 'Snow') return `${base}/snow.svg`;
+    if (main === 'Mist' || main === 'Fog' || main === 'Haze') return `${base}/fog.svg`;
+    if (main === 'Sleet') return `${base}/sleet.svg`;
+    if (main === 'Wind') return `${base}/wind.svg`;
+    return `${base}/${day ? 'partly-cloudy-day' : 'partly-cloudy-night'}.svg`;
 }
 
 // Search by coordinates
@@ -535,7 +612,6 @@ function displayCurrentWeather(json, unitSymbol) {
                         windAnimation.style.display = 'block';
                         if (isVeryWindy) windAnimation.classList.add('strong-wind');
                     }
-                    image.src = 'images/clear.png';
                     break;
                 case 'Rain':
                 case 'Drizzle':
@@ -548,7 +624,6 @@ function displayCurrentWeather(json, unitSymbol) {
                         windAnimation.style.display = 'block';
                         if (isVeryWindy) windAnimation.classList.add('strong-wind');
                     }
-                    image.src = 'images/rain.png';
                     break;
                 case 'Snow':
                     // Hide image, show animated snow
@@ -559,7 +634,6 @@ function displayCurrentWeather(json, unitSymbol) {
                         windAnimation.style.display = 'block';
                         if (isVeryWindy) windAnimation.classList.add('strong-wind');
                     }
-                    image.src = 'images/snow.png';
                     break;
                 case 'Clouds':
                     // Hide image, show animated clouds
@@ -570,7 +644,6 @@ function displayCurrentWeather(json, unitSymbol) {
                         windAnimation.style.display = 'block';
                         if (isVeryWindy) windAnimation.classList.add('strong-wind');
                     }
-                    image.src = 'images/cloud.png';
                     break;
                 case 'Haze':
                 case 'Mist':
@@ -583,11 +656,9 @@ function displayCurrentWeather(json, unitSymbol) {
                         windAnimation.style.display = 'block';
                         if (isVeryWindy) windAnimation.classList.add('strong-wind');
                     }
-                    image.src = 'images/nolocation.png';
                     break;
                 default:
                     // Show image as fallback
-                    image.src = 'images/cloud.png';
                     if (cloudAnimation) cloudAnimation.style.display = 'block';
                     if (weatherBox) weatherBox.classList.add('has-animation');
                     // Add wind if windy
@@ -596,6 +667,43 @@ function displayCurrentWeather(json, unitSymbol) {
                         if (isVeryWindy) windAnimation.classList.add('strong-wind');
                     }
             }
+
+    // Use OpenWeather's standard icon set for current conditions
+    const conditionDescCurrent = json.weather?.[0]?.description || 'Weather';
+    // Prefer colored SVG icon similar to provided style
+    const nowHour = new Date().getHours();
+    const isDayNow = nowHour >= 6 && nowHour < 18;
+    const coloredIcon = getColoredIconUrl(json.weather?.[0]?.main || 'Clouds', conditionDescCurrent, isDayNow);
+    const fallbackOwmIconSrc = `https://openweathermap.org/img/wn/${getIconCodeForMain(json.weather?.[0]?.main || 'Clouds')}@4x.png`;
+    const monoFallbackClass = getWiClassForWeather(json.weather?.[0]?.main || 'Clouds', conditionDescCurrent);
+    if (image) {
+        image.style.display = '';
+        image.src = coloredIcon;
+        image.alt = conditionDescCurrent;
+        image.title = conditionDescCurrent;
+        image.setAttribute('aria-label', conditionDescCurrent);
+        image.onerror = function() {
+            // If colored SVG fails, try OpenWeather PNG, then CSS icon
+            if (this.src !== fallbackOwmIconSrc) {
+                this.src = fallbackOwmIconSrc;
+            } else {
+                this.style.display = 'none';
+                const host = document.querySelector('.weather-box');
+                if (host) {
+                    let iEl = host.querySelector('#currentWeatherIcon');
+                    if (!iEl) {
+                        iEl = document.createElement('i');
+                        iEl.id = 'currentWeatherIcon';
+                        host.insertBefore(iEl, host.querySelector('.temperature'));
+                    }
+                    iEl.className = `wi ${monoFallbackClass} current-weather-icon`;
+                    iEl.setAttribute('title', conditionDescCurrent);
+                    iEl.setAttribute('aria-label', conditionDescCurrent);
+                    iEl.setAttribute('role', 'img');
+                }
+            }
+        };
+    }
 
     temperature.innerHTML = `${parseInt(json.main.temp)}<span>${unitSymbol}</span>`;
             description.innerHTML = `${json.weather[0].description}`;
@@ -687,26 +795,16 @@ function displayForecast(forecastList, unitSymbol) {
         
         const dayName = new Date(forecast.dt * 1000).toLocaleDateString('en', { weekday: 'short' });
         
-        // Get appropriate icon
-        let iconSrc = 'images/cloud.png';
-        switch (forecast.weather[0].main) {
-            case 'Clear':
-                iconSrc = 'images/clear.png';
-                break;
-            case 'Rain':
-                iconSrc = 'images/rain.png';
-                break;
-            case 'Snow':
-                iconSrc = 'images/snow.png';
-                break;
-            case 'Clouds':
-                iconSrc = 'images/cloud.png';
-                break;
-        }
+        const conditionDesc = (forecast.weather && forecast.weather[0] && forecast.weather[0].description) ? forecast.weather[0].description : 'Weather';
+        const forecastHour = new Date(forecast.dt * 1000).getHours();
+        const isDayForecast = forecastHour >= 6 && forecastHour < 18;
+        const coloredIcon = getColoredIconUrl(forecast.weather?.[0]?.main || 'Clouds', conditionDesc, isDayForecast);
+        const fallbackIcon = `https://openweathermap.org/img/wn/${getIconCodeForMain(forecast.weather?.[0]?.main || 'Clouds')}@2x.png`;
         
         forecastItem.innerHTML = `
             <div class="day">${dayName}</div>
-            <img src="${iconSrc}" alt="${forecast.weather[0].description}" class="forecast-icon">
+            <img src="${coloredIcon}" alt="${conditionDesc}" title="${conditionDesc}" aria-label="${conditionDesc}" role="img" class="forecast-icon" onerror="this.onerror=null;this.src='${fallbackIcon}';">
+            <div class="forecast-label">${conditionDesc}</div>
             <div class="forecast-temp">${parseInt(forecast.main.temp)}${unitSymbol}</div>
         `;
         
